@@ -892,8 +892,7 @@ function ListView({ data, m }: { data: ViewData; m: Messages }) {
         (group) => (
           <Collapsible
             key={group.bucket}
-            title={m.buckets[group.bucket]}
-            description={String(group.tasks.length)}
+            title={`${m.buckets[group.bucket]} (${group.tasks.length})`}
             defaultOpen
           >
             <Rows tasks={pager.take(group.tasks)} data={data} m={m} />
@@ -1220,8 +1219,7 @@ function BoardView({ data, m }: { data: ViewData; m: Messages }) {
       {columns.map((column) => (
         <Collapsible
           key={column.project.id}
-          title={column.project.name}
-          description={String(column.tasks.length)}
+          title={`${column.project.name} (${column.tasks.length})`}
           defaultOpen
         >
           <Rows tasks={pager.take(column.tasks)} data={data} m={m} />

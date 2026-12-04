@@ -300,6 +300,28 @@ test('shows the stats, the list and its groups', async () => {
   })
 })
 
+/** The list or board group whose header reads `title`, count included. */
+function titled(view: TestPanel, title: string): boolean {
+  return view.findAll({ type: 'Collapsible' }).some((group) => group.props.title === title)
+}
+
+test('shows each group count in brackets after its title, on the same line', async () => {
+  await withPanel({ requests: { 'todoist.get': () => readyView(sampleTasks()) } }, async (view) => {
+    assert.ok(titled(view, 'Overdue (1)'))
+    assert.ok(titled(view, 'Today (2)'))
+    assert.ok(titled(view, 'Tomorrow (1)'))
+    // The count is in the title, so nothing is left for a second line.
+    const groups = view
+      .findAll({ type: 'Collapsible' })
+      .filter((group) => /\(\d+\)$/.test(String(group.props.title)))
+    assert.ok(groups.length >= 3)
+    for (const group of groups) {
+      assert.equal(group.props.description, undefined)
+    }
+    nothingWentWrong(view)
+  })
+})
+
 test('filters by project and by search', async () => {
   await withPanel({ requests: { 'todoist.get': () => readyView(sampleTasks()) } }, async (view) => {
     await openFilters(view)
@@ -321,7 +343,7 @@ test('switches to the calendar and board views', async () => {
     assert.ok(view.find({ text: 'Today' }))
     assert.ok(view.find({ text: '‹' }))
     await view.select({ type: 'Tabs' }, 'board')
-    assert.ok(view.find({ type: 'Collapsible' }))
+    assert.ok(titled(view, 'Work (3)'))
     nothingWentWrong(view)
   })
 })
